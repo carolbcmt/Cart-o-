@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meus Cartões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14161b; --surface: #1d2029; --surface-2: #262a35; --line: #333744;
+    --text: #f2f0ea; --text-dim: #9a9ca6; --text-faint: #686b78;
+    --bb-accent: #f0c419; --itau-accent: #ff7a1a; --danger: #e2564f; --ok: #4fb286;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;padding:32px 16px 80px;}
+  .wrap{max-width:640px;margin:0 auto;}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin:0 0 2px;letter-spacing:-0.02em;}
+  .subtitle{color:var(--text-dim);font-size:14px;margin:0 0 28px;}
+  .total-geral{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline;}
+  .total-geral .label{font-size:13px;color:var(--text-dim);}
+  .total-geral .value{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;}
+  .wallet{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;}
+  .card{border-radius:16px;padding:20px 22px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,#1b1c1f,#151618);}
+  .card .bar{position:absolute;left:0;top:0;bottom:0;width:5px;}
+  .card.bb .bar{background:var(--bb-accent);} .card.itau .bar{background:var(--itau-accent);}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+  .bank-name{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;}
+  .card.bb .bank-name{color:var(--bb-accent);} .card.itau .bank-name{color:var(--itau-accent);}
+  .status-pill{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:0.02em;}
+  .status-pill.pendente{background:rgba(226,86,79,0.15);color:var(--danger);}
+  .status-pill.pago{background:rgba(79,178,134,0.15);color:var(--ok);}
+  .card-value{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin-bottom:4px;}
+  .card-meta{font-size:12.5px;color:var(--text-dim);}
+  .card-actions{margin-top:16px;display:flex;gap:8px;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;border:none;border-radius:9px;font-size:13px;font-weight:600;padding:9px 14px;}
+  .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line);}
+  .btn-ghost:hover{background:#2e323f;}
+  .btn-primary{background:var(--text);color:#14161b;}
+  .tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line);}
+  .tab{background:none;border:none;color:var(--text-dim);padding:10px 4px;margin-right:20px;font-size:14.5px;font-weight:600;border-bottom:2px solid transparent;border-radius:0;}
+  .tab.active{color:var(--text);border-bottom-color:var(--text);}
+  .section{display:none;} .section.active{display:block;}
+  .group-label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-dim);margin:22px 0 10px;}
+  .group-label:first-child{margin-top:0;}
+  .parcela{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+  .parcela-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .parcela-desc{font-size:14px;font-weight:500;}
+  .parcela-restante{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;}
+  .progress-row{display:flex;align-items:center;gap:10px;}
+  .progress-track{flex:1;height:5px;background:var(--surface-2);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:4px;}
+  .parcela.bb .progress-fill{background:var(--bb-accent);} .parcela.itau .progress-fill{background:var(--itau-accent);}
+  .progress-label{font-size:12px;color:var(--text-dim);white-space:nowrap;}
+  .parcela-sub{font-size:12px;color:var(--text-faint);margin-top:6px;}
+  .parcela-del{background:none;border:none;color:var(--text-faint);font-size:12px;padding:2px 4px;}
+  .parcela-del:hover{color:var(--danger);}
+  .fatura-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;}
+  .fatura-info .banco{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;}
+  .fatura-row.bb .banco{color:var(--bb-accent);} .fatura-row.itau .banco{color:var(--itau-accent);}
+  .fatura-info .mes{font-size:13px;color:var(--text-dim);margin-top:2px;}
+  .fatura-value{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px;}
+  .form-card h3{font-size:15px;margin:0 0 14px;font-weight:600;}
+  .form-row{display:flex;gap:10px;margin-bottom:10px;}
+  .form-row > div{flex:1;}
+  label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;}
+  input,select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;}
+  input:focus,select:focus{outline:none;border-color:var(--text-dim);}
+  .add-toggle{width:100%;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--text-dim);font-size:13.5px;margin-bottom:16px;}
+  .add-toggle:hover{color:var(--text);border-color:var(--text-dim);}
+  .empty{color:var(--text-faint);font-size:13.5px;padding:24px 0;text-align:center;}
+  .setup{max-width:420px;margin:80px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;}
+  .setup h2{font-size:17px;margin:0 0 8px;}
+  .setup p{font-size:13.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5;}
+  .loading{text-align:center;color:var(--text-faint);padding:60px 0;font-size:14px;}
+</style>
+</head>
+<body>
+<div id="setup-screen" class="setup" style="display:none;">
+  <h2>Conectar planilha</h2>
+  <p>Cole a URL do Web App do Apps Script (termina em /exec). Só precisa fazer isso uma vez neste navegador.</p>
+  <input id="setup-url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:12px;">
+  <button class="btn-primary" onclick="saveScriptUrl()">Conectar</button>
+</div>
+
+<div class="wrap" id="app" style="display:none;">
+  <h1>Meus Cartões</h1>
+  <p class="subtitle">Banco do Brasil e Itaú, num lugar só</p>
+
+  <div class="total-geral">
+    <div><div class="label">Total devido em cartão de crédito</div></div>
+    <div class="value" id="totalGeral">R$ 0,00</div>
+  </div>
+
+  <div class="wallet" id="wallet"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="parcelas">Parcelas</button>
+    <button class="tab" data-tab="faturas">Faturas mensais</button>
+  </div>
+
+  <div class="section active" id="section-parcelas">
+    <button class="add-toggle" onclick="toggleForm('parcela')">+ Adicionar parcela</button>
+    <div class="form-card" id="form-parcela" style="display:none;">
+      <h3>Nova parcela</h3>
+      <div class="form-row">
+        <div><label>Cartão</label><select id="p-cartao"><option value="BB">Banco do Brasil</option><option value="Itau">Itaú</option></select></div>
+        <div><label>Descrição</label><input id="p-desc" placeholder="Ex: Loja X"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Parcela atual</label><input id="p-atual" type="number" min="1" placeholder="Ex: 2"></div>
+        <div><label>Total de parcelas</label><input id="p-total" type="number" min="1" placeholder="Ex: 10"></div>
+        <div><label>Valor da parcela (R$)</label><input id="p-valor" type="number" step="0.01" placeholder="Ex: 150.00"></div>
+      </div>
+      <button class="btn-primary" style="margin-top:4px;" onclick="addParcela()">Salvar parcela</button>
+    </div>
+    <div id="parcelas-list"><div class="loading">Carregando...</div></div>
+  </div>
+
+  <div class="section" id="section-faturas">
+    <button class="add-toggle" onclick="toggleForm('fatura')">+ Lançar fatura do mês</button>
+    <div class="form-card" id="form-fatura" style="display:none;">
+      <h3>Nova fatura mensal</h3>
+      <div class="form-row">
+        <div><label>Cartão</label><select id="f-cartao"><option value="BB">Banco do Brasil</option><option value="Itau">Itaú</option></select></div>
+        <div><label>Mês de referência</label><input id="f-mes" type="month"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Valor total (R$)</label><input id="f-valor" type="number" step="0.01" placeholder="Ex: 5000.00"></div>
+        <div><label>Vencimento</label><input id="f-venc" type="date"></div>
+      </div>
+      <button class="btn-primary" style="margin-top:4px;" onclick="addFatura()">Salvar fatura</button>
+    </div>
+    <div id="faturas-list"><div class="loading">Carregando...</div></div>
+  </div>
+</div>
+
+<script>
+const BANKS = { BB:{label:'Banco do Brasil'}, Itau:{label:'Itaú'} };
+let SCRIPT_URL = localStorage.getItem('cartoes_script_url') || '';
+let parcelas = [];
+let faturas = [];
+
+function brl(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+function cartaoClass(c){ return c === 'BB' ? 'bb' : 'itau'; }
+
+if(!SCRIPT_URL){
+  document.getElementById('setup-screen').style.display = 'block';
+} else {
+  document.getElementById('app').style.display = 'block';
+  loadAll();
+}
+
+function saveScriptUrl(){
+  const url = document.getElementById('setup-url').value.trim();
+  if(!url.includes('/exec')){ alert('Cole a URL completa do Web App, terminando em /exec'); return; }
+  localStorage.setItem('cartoes_script_url', url);
+  SCRIPT_URL = url;
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadAll();
+}
+
+async function apiGet(){
+  const r = await fetch(SCRIPT_URL);
+  return r.json();
+}
+
+async function apiPost(payload){
+  const r = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return r.json();
+}
+
+async function loadAll(){
+  try{
+    const data = await apiGet();
+    faturas = (data.faturas || []).map(f => ({...f, valor_total:Number(f.valor_total), pago: f.pago === true || f.pago === 'TRUE'}));
+    parcelas = (data.parcelas || []).map(p => ({...p, parcela_atual:Number(p.parcela_atual), parcela_total:Number(p.parcela_total), valor_parcela:Number(p.valor_parcela)}));
+  }catch(e){
+    document.getElementById('parcelas-list').innerHTML = '<div class="empty">Não consegui conectar com a planilha. Confira a URL.</div>';
+    return;
+  }
+  render();
+}
+
+function faturaAbertaPorCartao(cartao){
+  return faturas.filter(f => f.cartao === cartao && !f.pago).reduce((s,f) => s + f.valor_total, 0);
+}
+
+function ultimaFatura(cartao){
+  const list = faturas.filter(f => f.cartao === cartao).sort((a,b) => String(b.mes_referencia).localeCompare(String(a.mes_referencia)));
+  return list[0] || null;
+}
+
+function render(){
+  renderWallet();
+  renderParcelas();
+  renderFaturas();
+  document.getElementById('totalGeral').textContent = brl(faturaAbertaPorCartao('BB') + faturaAbertaPorCartao('Itau'));
+}
+
+function renderWallet(){
+  const el = document.getElementById('wallet');
+  el.innerHTML = '';
+  ['BB','Itau'].forEach(cartao => {
+    const devido = faturaAbertaPorCartao(cartao);
+    const ultima = ultimaFatura(cartao);
+    const pendente = devido > 0;
+    const venc = ultima && ultima.vencimento ? new Date(ultima.vencimento).toLocaleDateString('pt-BR') : '—';
+    el.insertAdjacentHTML('beforeend', `
+      <div class="card ${cartaoClass(cartao)}">
+        <div class="bar"></div>
+        <div class="card-top">
+          <div class="bank-name">${BANKS[cartao].label}</div>
+          <div class="status-pill ${pendente ? 'pendente' : 'pago'}">${pendente ? 'Em aberto' : 'Em dia'}</div>
+        </div>
+        <div class="card-value">${brl(devido)}</div>
+        <div class="card-meta">Vencimento: ${venc}</div>
+        <div class="card-actions">
+          ${ultima && !ultima.pago ? `<button class="btn-ghost" onclick="marcarPago('${ultima.id}')">Marcar fatura como paga</button>` : ''}
+        </div>
+      </div>
+    `);
+  });
+}
+
+function renderParcelas(){
+  const el = document.getElementById('parcelas-list');
+  el.innerHTML = '';
+  if(parcelas.length === 0){ el.innerHTML = '<div class="empty">Nenhuma parcela cadastrada.</div>'; return; }
+  ['BB','Itau'].forEach(cartao => {
+    const lista = parcelas.filter(p => p.cartao === cartao).sort((a,b) => (b.parcela_total-b.parcela_atual) - (a.parcela_total-a.parcela_atual));
+    if(lista.length === 0) return;
+    el.insertAdjacentHTML('beforeend', `<div class="group-label">${BANKS[cartao].label}</div>`);
+    lista.forEach(p => {
+      const faltam = p.parcela_total - p.parcela_atual + 1;
+      const restante = faltam * p.valor_parcela;
+      const pct = Math.round((p.parcela_atual-1)/p.parcela_total*100);
+      el.insertAdjacentHTML('beforeend', `
+        <div class="parcela ${cartaoClass(cartao)}">
+          <div class="parcela-top"><span class="parcela-desc">${p.descricao}</span><span class="parcela-restante">${brl(restante)}</span></div>
+          <div class="progress-row">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span class="progress-label">${p.parcela_atual}/${p.parcela_total}</span>
+          </div>
+          <div class="parcela-sub">Faltam ${faltam} parcela${faltam===1?'':'s'} de ${brl(p.valor_parcela)}
+            <button class="parcela-del" onclick="delParcela('${p.id}')">excluir</button>
+          </div>
+        </div>
+      `);
+    });
+  });
+}
+
+function renderFaturas(){
+  const el = document.getElementById('faturas-list');
+  el.innerHTML = '';
+  if(faturas.length === 0){ el.innerHTML = '<div class="empty">Nenhuma fatura lançada.</div>'; return; }
+  const ordenadas = [...faturas].sort((a,b) => String(b.mes_referencia).localeCompare(String(a.mes_referencia)));
+  ordenadas.forEach(f => {
+    const [ano,mes] = String(f.mes_referencia).split('-');
+    const nomeMes = new Date(ano, mes-1, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+    el.insertAdjacentHTML('beforeend', `
+      <div class="fatura-row ${cartaoClass(f.cartao)}">
+        <div class="fatura-info"><div class="banco">${BANKS[f.cartao].label}</div><div class="mes">${nomeMes} ${f.pago ? '· paga' : '· em aberto'}</div></div>
+        <div style="text-align:right;">
+          <div class="fatura-value">${brl(f.valor_total)}</div>
+          ${!f.pago ? `<button class="parcela-del" onclick="marcarPago('${f.id}')">marcar paga</button>` : ''}
+        </div>
+      </div>
+    `);
+  });
+}
+
+function toggleForm(kind){
+  const form = document.getElementById('form-' + kind);
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function addParcela(){
+  const cartao = document.getElementById('p-cartao').value;
+  const descricao = document.getElementById('p-desc').value.trim();
+  const parcela_atual = parseInt(document.getElementById('p-atual').value);
+  const parcela_total = parseInt(document.getElementById('p-total').value);
+  const valor_parcela = parseFloat(document.getElementById('p-valor').value);
+  if(!descricao || !parcela_atual || !parcela_total || !valor_parcela){ alert('Preencha todos os campos.'); return; }
+  await apiPost({ action:'create_parcela', cartao, descricao, parcela_atual, parcela_total, valor_parcela });
+  document.getElementById('p-desc').value=''; document.getElementById('p-atual').value='';
+  document.getElementById('p-total').value=''; document.getElementById('p-valor').value='';
+  await loadAll();
+}
+
+async function delParcela(id){
+  await apiPost({ action:'delete_parcela', id });
+  await loadAll();
+}
+
+async function addFatura(){
+  const cartao = document.getElementById('f-cartao').value;
+  const mes_referencia = document.getElementById('f-mes').value;
+  const valor_total = parseFloat(document.getElementById('f-valor').value);
+  const vencimento = document.getElementById('f-venc').value;
+  if(!mes_referencia || !valor_total){ alert('Preencha ao menos o mês e o valor.'); return; }
+  await apiPost({ action:'create_fatura', cartao, mes_referencia, valor_total, vencimento, pago:false });
+  document.getElementById('f-valor').value=''; document.getElementById('f-venc').value='';
+  await loadAll();
+}
+
+async function marcarPago(id){
+  await apiPost({ action:'update_fatura', id, pago:true });
+  await loadAll();
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('section-' + btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
